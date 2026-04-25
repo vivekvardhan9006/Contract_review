@@ -1,0 +1,16 @@
+.env
+.env.*
+client/.env
+server/.env
+
+node_modules/
+dist/
+client/dist/
+server/dist/
+
+*.log
+*.txt
+*.tsbuildinfo
+
+.vscode/
+.idea/

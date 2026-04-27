@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { apiService } from '../services/api'
 import LoadingSpinner from '../components/common/LoadingSpinner'
@@ -6,7 +7,7 @@ import ErrorMessage from '../components/common/ErrorMessage'
 import { Mail, Lock, User, Eye, EyeOff } from 'lucide-react'
 import { GoogleLogin } from '@react-oauth/google'
 
-const SignupPage = ({ onNavigate }) => {
+const SignupPage = () => {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -16,6 +17,7 @@ const SignupPage = ({ onNavigate }) => {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const { login } = useAuth()
+  const navigate = useNavigate()
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -31,7 +33,7 @@ const SignupPage = ({ onNavigate }) => {
     try {
       const response = await apiService.signup(email, password, name)
       login(response.user, response.token)
-      onNavigate('landing')
+      navigate('/')
     } catch (err) {
       setError(err.message)
     } finally {
@@ -45,7 +47,7 @@ const SignupPage = ({ onNavigate }) => {
     try {
       const response = await apiService.googleLogin(credentialResponse.credential)
       login(response.user, response.token)
-      onNavigate('landing')
+      navigate('/')
     } catch (err) {
       setError(err.message || 'Google signup failed')
     } finally {
@@ -189,7 +191,7 @@ const SignupPage = ({ onNavigate }) => {
             <p className="text-gray-600 dark:text-gray-400">
               Already have an account?{' '}
               <button
-                onClick={() => onNavigate('login')}
+                onClick={() => navigate('/login')}
                 className="text-blue-600 dark:text-blue-400 hover:underline font-semibold"
               >
                 Sign in

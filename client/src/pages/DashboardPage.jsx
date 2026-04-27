@@ -1,16 +1,19 @@
 import React, { useState, useMemo } from 'react'
-import { Shield, TrendingUp, Download, ArrowLeft, Filter } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { Shield, TrendingUp, Download, ArrowLeft, Filter, CheckCircle2, Clock, Database, FolderHeart } from 'lucide-react'
 import RiskScoreCard from '../components/analysis/RiskScoreCard'
 import ClauseBreakdownTable from '../components/analysis/ClauseBreakdownTable'
 import RiskHeatmap from '../components/analysis/RiskHeatmap'
 import ContractViewer from '../components/analysis/ContractViewer'
-import ClauseExplorer from '../components/analysis/ClauseExplorer'
 import PDFExport from '../components/export/PDFExport'
+import toast from 'react-hot-toast'
 
-const DashboardPage = ({ analysisData, onNavigate }) => {
+const DashboardPage = ({ analysisData, onAcceptContract, onReviewLater }) => {
   const [showExportModal, setShowExportModal] = useState(false)
   const [selectedClauseId, setSelectedClauseId] = useState(null)
   const [activeFilter, setActiveFilter] = useState(null)
+  const [accepting, setAccepting] = useState(false)
+  const navigate = useNavigate()
 
   const clauses = analysisData?.clauses || []
 
@@ -23,17 +26,39 @@ const DashboardPage = ({ analysisData, onNavigate }) => {
     setActiveFilter(prev => prev === level ? null : level);
   }
 
-  const selectedClause = useMemo(() => {
-    return clauses.find(c => c.id === selectedClauseId) || null;
-  }, [clauses, selectedClauseId]);
+  const handleAcceptContract = async () => {
+    try {
+      setAccepting(true)
+      // Call the parent handler to move to My Contracts
+      if (onAcceptContract) {
+        await onAcceptContract(analysisData)
+      }
+      toast.success('Contract accepted and added to My Contracts!')
+      navigate('/my-contracts')
+    } catch (error) {
+      console.error('Failed to accept contract:', error)
+      toast.error('Failed to accept contract.')
+    } finally {
+      setAccepting(false)
+    }
+  }
+
+  const handleReviewLater = () => {
+    // Call the parent handler to move to My Uploads
+    if (onReviewLater) {
+      onReviewLater(analysisData)
+    }
+    toast.success('Contract saved to My Uploads for later review.')
+    navigate('/my-uploads')
+  }
 
   return (
-    <div className="h-screen flex flex-col bg-gradient-to-br from-blue-50/50 via-indigo-50/30 to-purple-50/50 dark:from-gray-900 dark:via-gray-900/95 dark:to-gray-800 overflow-hidden">
+    <div className="h-full flex flex-col bg-gradient-to-br from-blue-50/50 via-indigo-50/30 to-purple-50/50 dark:from-gray-900 dark:via-gray-900/95 dark:to-gray-800 overflow-hidden">
       {/* Top Navbar */}
       <header className="flex-none h-20 px-8 glass-panel border-b-0 flex items-center justify-between z-20">
         <div className="flex items-center gap-6">
           <button
-            onClick={() => onNavigate('landing')}
+            onClick={() => navigate('/')}
             className="flex items-center gap-2 px-4 py-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-all btn-hover"
           >
             <ArrowLeft size={20} />
@@ -73,7 +98,7 @@ const DashboardPage = ({ analysisData, onNavigate }) => {
         </section>
 
         {/* RIGHT PANE - Analytics & Details */}
-        <section className={`transition-all duration-500 ease-out flex-1 h-full overflow-y-auto custom-scrollbar space-y-6 fade-in pr-2 ${selectedClauseId ? 'w-[calc(50%-450px)]' : 'w-1/2'}`} style={{ animationDelay: '0.2s' }}>
+        <section className="flex-1 w-1/2 h-full overflow-y-auto custom-scrollbar space-y-6 fade-in pr-2" style={{ animationDelay: '0.2s' }}>
           
           {/* Risk Filter Cards */}
           <div className="grid xl:grid-cols-2 gap-4">
@@ -141,7 +166,7 @@ const DashboardPage = ({ analysisData, onNavigate }) => {
             />
           </div>
 
-          <div className="glass-panel p-6 rounded-2xl mb-24 lg:mb-0">
+          <div className="glass-panel p-6 rounded-2xl">
             <h3 className="text-lg font-bold text-gray-800 dark:text-white mb-4">
               {activeFilter ? `${activeFilter} Risk Clauses` : 'All Clauses'}
             </h3>
@@ -151,15 +176,53 @@ const DashboardPage = ({ analysisData, onNavigate }) => {
                selectedClauseId={selectedClauseId}
             />
           </div>
-          
-        </section>
 
-        {/* Inline sliding Clause Details Panel when selected */}
-        {selectedClause && (
-           <aside className="w-[420px] h-full flex-shrink-0 relative fade-in slide-up ml-4">
-             <ClauseExplorer clause={selectedClause} onClose={() => setSelectedClauseId(null)} />
-           </aside>
-        )}
+          {/* Accept / Review Later Action Buttons */}
+          <div className="glass-panel p-6 rounded-2xl border-2 border-dashed border-blue-200 dark:border-blue-800/50 mb-8">
+            <div className="text-center mb-6">
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
+                What would you like to do with this contract?
+              </h3>
+              <p className="text-sm text-gray-500 dark:text-gray-400 max-w-lg mx-auto">
+                Accept the contract to add it to your database, or save it for later review in My Uploads.
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              {/* Accept Contract & Add to DB */}
+              <button
+                onClick={handleAcceptContract}
+                disabled={accepting}
+                className="flex-1 max-w-xs mx-auto flex items-center justify-center gap-3 px-8 py-4 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold rounded-2xl shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/40 transition-all hover-lift disabled:opacity-70 disabled:cursor-not-allowed group"
+              >
+                <div className="p-1.5 bg-white/20 rounded-lg group-hover:bg-white/30 transition-colors">
+                  <Database size={20} />
+                </div>
+                <div className="text-left">
+                  <span className="block text-sm font-bold">
+                    {accepting ? 'Adding...' : 'Accept Contract'}
+                  </span>
+                  <span className="block text-xs opacity-80">Add to My Contracts & DB</span>
+                </div>
+              </button>
+
+              {/* Review Later */}
+              <button
+                onClick={handleReviewLater}
+                className="flex-1 max-w-xs mx-auto flex items-center justify-center gap-3 px-8 py-4 bg-white dark:bg-gray-800 border-2 border-amber-300 dark:border-amber-600 text-amber-700 dark:text-amber-400 font-bold rounded-2xl shadow-lg shadow-amber-500/10 hover:shadow-amber-500/20 hover:border-amber-400 dark:hover:border-amber-500 transition-all hover-lift group"
+              >
+                <div className="p-1.5 bg-amber-100 dark:bg-amber-900/30 rounded-lg group-hover:bg-amber-200 dark:group-hover:bg-amber-900/50 transition-colors">
+                  <Clock size={20} />
+                </div>
+                <div className="text-left">
+                  <span className="block text-sm font-bold">Review Later</span>
+                  <span className="block text-xs opacity-70">Save to My Uploads</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+        </section>
       </main>
 
       {/* Export Modal */}

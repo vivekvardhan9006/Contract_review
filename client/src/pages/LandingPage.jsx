@@ -1,16 +1,19 @@
 import React, { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { apiService } from '../services/api'
 import { DEMO_ANALYSIS } from '../utils/constants'
 import FileUploadBox from '../components/upload/FileUploadBox'
 import LoadingSpinner from '../components/common/LoadingSpinner'
 import ErrorMessage from '../components/common/ErrorMessage'
+import RecentActivityFeed from '../components/dashboard/RecentActivityFeed'
 import { Shield, Zap, BarChart3, FileText } from 'lucide-react'
 
-const LandingPage = ({ onNavigate, setAnalysisData }) => {
+const LandingPage = ({ setAnalysisData }) => {
   const { isAuthenticated, token } = useAuth()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const navigate = useNavigate()
 
   const handleAnalyze = async (file, text, filename) => {
     setError('')
@@ -27,7 +30,7 @@ const LandingPage = ({ onNavigate, setAnalysisData }) => {
 
       if (response) {
         setAnalysisData(response)
-        onNavigate('dashboard')
+        navigate('/dashboard')
       }
     } catch (err) {
       setError(err.message)
@@ -38,7 +41,7 @@ const LandingPage = ({ onNavigate, setAnalysisData }) => {
 
   const handleDemo = () => {
     setAnalysisData(DEMO_ANALYSIS)
-    onNavigate('dashboard')
+    navigate('/dashboard')
   }
 
   if (!isAuthenticated) {
@@ -58,13 +61,13 @@ const LandingPage = ({ onNavigate, setAnalysisData }) => {
             </p>
             <div className="flex gap-4 justify-center">
               <button
-                onClick={() => onNavigate('signup')}
+                onClick={() => navigate('/signup')}
                 className="px-8 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold rounded-lg hover:shadow-lg transition-all hover-lift"
               >
                 Get Started Free
               </button>
               <button
-                onClick={() => onNavigate('login')}
+                onClick={() => navigate('/login')}
                 className="px-8 py-3 border-2 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white font-semibold rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-all"
               >
                 Sign In
@@ -94,34 +97,38 @@ const LandingPage = ({ onNavigate, setAnalysisData }) => {
 
   // Authenticated Landing Page
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 pt-8 px-4">
+    <div className="h-full p-8 flex flex-col items-center justify-center animate-fade-in">
       {error && <ErrorMessage message={error} onClose={() => setError('')} />}
       
-      <div className="max-w-4xl mx-auto">
-        <div className="text-center mb-12 animate-fade-in">
-          <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
-            Analyze Your Contract
-          </h1>
-          <p className="text-gray-600 dark:text-gray-400 text-lg">
-            Upload a PDF, Word document, or paste text to analyze for risks and compliance issues
-          </p>
+      <div className="w-full max-w-4xl mx-auto flex flex-col items-center">
+        <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-3xl shadow-2xl shadow-blue-500/30 flex items-center justify-center mb-8 transform -rotate-6">
+          <Shield className="text-white" size={40} />
         </div>
+        
+        <h1 className="text-4xl font-black text-gray-900 dark:text-white mb-4 tracking-tight text-center">
+          How can I help you today?
+        </h1>
+        <p className="text-gray-500 dark:text-gray-400 text-lg mb-12 text-center max-w-xl">
+          Upload a contract or paste text to get an instant AI risk analysis, suggested fixes, and compliance score.
+        </p>
 
         {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <LoadingSpinner message="Analyzing contract..." />
+          <div className="flex flex-col items-center justify-center py-20">
+            <LoadingSpinner message="Analyzing contract with AI..." />
           </div>
         ) : (
-          <div className="space-y-8">
-            <FileUploadBox onAnalyze={handleAnalyze} disabled={loading} />
+          <div className="w-full space-y-8">
+            <div className="bg-white dark:bg-gray-800 rounded-3xl p-2 shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.1)] border border-gray-100 dark:border-gray-700 transition-transform hover:scale-[1.01] duration-300">
+              <FileUploadBox onAnalyze={handleAnalyze} disabled={loading} />
+            </div>
 
-            <div className="text-center">
-              <p className="text-gray-600 dark:text-gray-400 mb-4">Want to see how it works?</p>
+            <div className="flex justify-center mt-8">
               <button
                 onClick={handleDemo}
-                className="px-6 py-2 border-2 border-blue-500 text-blue-600 dark:text-blue-400 font-semibold rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900 transition-all"
+                className="px-6 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 font-semibold rounded-2xl hover:border-blue-300 dark:hover:border-blue-700 hover:text-blue-600 dark:hover:text-blue-400 transition-all shadow-sm flex items-center gap-2 group"
               >
-                Try Demo
+                <Zap size={18} className="group-hover:text-amber-500 transition-colors" />
+                Try Demo Analysis
               </button>
             </div>
           </div>

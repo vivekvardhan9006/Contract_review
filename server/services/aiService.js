@@ -60,7 +60,9 @@ const generateAnalysis = (clauses) => {
       ...clause,
       risk_score: riskScore,
       risk_level: riskLevel,
-      explanation: `This clause contains ${riskLevel.toLowerCase()} risk factors. ${getRiskExplanation(riskLevel)}`
+      explanation: `This clause contains ${riskLevel.toLowerCase()} risk factors. ${getRiskExplanation(riskLevel)}`,
+      improvedClause: `[Improved Version]: ${clause.text.substring(0, Math.floor(clause.text.length / 2))} to ensure safer bounds and clearer liabilities.`,
+      rewrittenClause: `[Rewritten for Clarity]: ${clause.text} (Rewritten to standard plain English to remove ambiguity).`
     };
   });
 
